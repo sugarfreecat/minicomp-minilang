@@ -32,6 +32,15 @@ bool Lexer::isAtEnd() const {
     return current_ >= source_.size();
 }
 
+Token Lexer::makeToken(
+    TokenType type,
+    const std::string& lexeme,
+    int line,
+    int column
+) const {
+    return Token{type, lexeme, line, column};
+}
+
 void Lexer::skipIgnored() {
     while (!isAtEnd()) {
         char c = peek();
