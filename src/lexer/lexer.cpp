@@ -207,3 +207,18 @@ Token Lexer::scanToken() {
         std::to_string(startColumn)
     );
 }
+
+std::vector<Token> Lexer::tokenize() {
+    std::vector<Token> tokens;
+
+    while (true) {
+        Token token = scanToken();
+        tokens.push_back(token);
+
+        if (token.type == TokenType::EOF_TOKEN) {
+            break;
+        }
+    }
+
+    return tokens;
+}
