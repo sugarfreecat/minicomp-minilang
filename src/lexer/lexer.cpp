@@ -1,5 +1,8 @@
 
 #include "lexer.hpp"
+#include <cctype>
+#include <unordered_map>
+#include <stdexcept>
 
 Lexer::Lexer(const std::string& source)
     : source_(source) {}
@@ -55,4 +58,143 @@ void Lexer::skipIgnored() {
         // não é um caractere ignorado, então saia do loop
         break;
     }
+}
+
+Token Lexer::scanToken() {
+    skipIgnored();
+
+    if (isAtEnd()) {
+        return makeToken(TokenType::EOF_TOKEN, "", line_, column_);
+    }
+
+    int startLine = line_;
+    int startColumn = column_;
+    char c = peek();
+
+    // Identifiers and reserved words
+    if (c >= 'a' && c <= 'z') {
+        std::string lexeme;
+
+        while (!isAtEnd()) {
+            char current = peek();
+
+            if ((current >= 'a' && current <= 'z') ||
+                (current >= '0' && current <= '9')) {
+                lexeme += advance();
+            } else {
+                break;
+            }
+        }
+
+        static const std::unordered_map<std::string, TokenType> keywords = {
+            {"program", TokenType::PROGRAM},
+            {"begin", TokenType::BEGIN},
+            {"end", TokenType::END},
+            {"read", TokenType::READ},
+            {"write", TokenType::WRITE},
+            {"if", TokenType::IF},
+            {"then", TokenType::THEN},
+            {"else", TokenType::ELSE},
+            {"while", TokenType::WHILE},
+            {"do", TokenType::DO},
+            {"int", TokenType::INT}
+        };
+
+        auto it = keywords.find(lexeme);
+
+        if (it != keywords.end()) {
+            return makeToken(it->second, lexeme, startLine, startColumn);
+        }
+
+        return makeToken(TokenType::ID, lexeme, startLine, startColumn);
+    }
+
+    // Numbers
+    if (c >= '0' && c <= '9') {
+        std::string lexeme;
+
+        while (!isAtEnd() && peek() >= '0' && peek() <= '9') {
+            lexeme += advance();
+        }
+
+        return makeToken(TokenType::NUMBER, lexeme, startLine, startColumn);
+    }
+
+        // Operators and delimiters
+    switch (c) {
+        case '=':
+            advance();
+
+            if (!isAtEnd() && peek() == '=') {
+                advance();
+                return makeToken(TokenType::EQ, "==", startLine, startColumn);
+            }
+
+            return makeToken(TokenType::ASSIGN, "=", startLine, startColumn);
+
+        case '+':
+            advance();
+            return makeToken(TokenType::PLUS, "+", startLine, startColumn);
+
+        case '-':
+            advance();
+            return makeToken(TokenType::MINUS, "-", startLine, startColumn);
+
+        case '*':
+            advance();
+            return makeToken(TokenType::TIMES, "*", startLine, startColumn);
+
+        case '/':
+            advance();
+            return makeToken(TokenType::DIVIDE, "/", startLine, startColumn);
+
+        case '<':
+            advance();
+            return makeToken(TokenType::LT, "<", startLine, startColumn);
+
+        case '>':
+            advance();
+            return makeToken(TokenType::GT, ">", startLine, startColumn);
+
+        case '(':
+            advance();
+            return makeToken(TokenType::LPAREN, "(", startLine, startColumn);
+
+        case ')':
+            advance();
+            return makeToken(TokenType::RPAREN, ")", startLine, startColumn);
+
+        case '{':
+            advance();
+            return makeToken(TokenType::LBRACE, "{", startLine, startColumn);
+
+        case '}':
+            advance();
+            return makeToken(TokenType::RBRACE, "}", startLine, startColumn);
+
+        case ';':
+            advance();
+            return makeToken(TokenType::SEMICOLON, ";", startLine, startColumn);
+
+        case ':':
+            advance();
+            return makeToken(TokenType::COLON, ":", startLine, startColumn);
+
+        case ',':
+            advance();
+            return makeToken(TokenType::COMMA, ",", startLine, startColumn);
+
+        case '.':
+            advance();
+            return makeToken(TokenType::DOT, ".", startLine, startColumn);
+    }
+
+    throw std::runtime_error(
+        "Unexpected character '" +
+        std::string(1, c) +
+        "' at line " +
+        std::to_string(startLine) +
+        ", column " +
+        std::to_string(startColumn)
+    );
 }
