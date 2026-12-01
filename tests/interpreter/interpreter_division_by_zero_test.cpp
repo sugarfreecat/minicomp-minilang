@@ -7,7 +7,13 @@
 #include <string>
 
 int main() {
-    Lexer lexer("program division: begin write(10 / 0); end.");
+    Lexer lexer(
+        "program division: begin "
+        "write(7); "
+        "write(10 / 0); "
+        "write(99); "
+        "end."
+    );
     Parser parser(lexer.tokenize());
     const auto program = parser.parseProgram();
 
@@ -20,9 +26,8 @@ int main() {
         interpreter.run(*program);
         assert(false && "Division by zero should fail");
     } catch (const InterpreterError& error) {
-        assert(std::string(error.what()).find("Division by zero") !=
-               std::string::npos);
+        assert(std::string(error.what()) == "Division by zero");
     }
 
-    assert(output.str().empty());
+    assert(output.str() == "7\n");
 }
