@@ -1,6 +1,10 @@
 CXX := g++
 CXXFLAGS := -std=c++17 -Wall -Wextra -pedantic
 
+ifeq ($(OS),Windows_NT)
+SHELL := cmd.exe
+endif
+
 BUILD_DIR := build
 OBJ_DIR := $(BUILD_DIR)/obj
 TEST_DIR := $(BUILD_DIR)/tests
