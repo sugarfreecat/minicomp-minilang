@@ -145,6 +145,18 @@ A produção `<linhas>` definida na especificação possui duas alternativas:
 <linhas'> → <linha> <linhas'> | ε
 ```
 
+### 2.2. Ponto e vírgula final opcional
+
+A seção 6.1 da especificação permite omitir o ponto e vírgula depois do
+último comando de cada bloco, embora a produção formal da seção 2 declare
+`<linha> → <comando> ';'`. O Parser segue a regra explícita da seção 6.1:
+aceita a omissão somente quando o próximo token é `end`; entre comandos, o
+ponto e vírgula continua obrigatório.
+
+Essa exceção contextual não está representada na gramática cadastrada no
+JFLAP nem na tabela LL(1), que permanecem uma representação das produções
+formais da seção 2.
+
 ---
 
 ## 3. Considerações

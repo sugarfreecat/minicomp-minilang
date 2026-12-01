@@ -158,6 +158,11 @@ relop → <
 relop → >
 ```
 
+As produções acima reproduzem a gramática formal da seção 2 do PDF. A
+seção 6.1 permite omitir `;` após o último comando de um bloco; o Parser
+aceita essa exceção apenas antes de `END`. A gramática JFLAP continua
+representando a produção formal `linha → comando ;`.
+
 ## 5. Transformações aplicadas
 
 A gramática utilizada no JFLAP considera as transformações estabelecidas pelo professor e a transformação adicional documentada no arquivo `01_grammar_transformations.md`.

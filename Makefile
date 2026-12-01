@@ -50,8 +50,8 @@ $(TEST_DIR)/%.exe: tests/%.cpp $(OBJECTS)
 	@if not exist "$(subst /,\,$(@D))" mkdir "$(subst /,\,$(@D))"
 	$(CXX) $(CXXFLAGS) $< $(OBJECTS) -o $@
 
-test: $(TEST_TARGETS)
-	@$(foreach test,$(TEST_TARGETS),echo Running $(test) && "$(subst /,\,$(test))" && )echo Test suite passed.
+test: $(TARGET) $(TEST_TARGETS) tests/cli/run_cli_tests.ps1
+	@$(foreach test,$(TEST_TARGETS),echo Running $(test) && "$(subst /,\,$(test))" && )powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "tests\cli\run_cli_tests.ps1" -Executable "$(subst /,\,$(TARGET))" && echo Test suite passed.
 
 clean:
 	@if exist "build\MiniComp.exe" del /q "build\MiniComp.exe"
@@ -100,6 +100,7 @@ clean:
 	@if exist "build\tests\parser_io_test.exe" del /q "build\tests\parser_io_test.exe"
 	@if exist "build\tests\parser_missing_final_dot_test.exe" del /q "build\tests\parser_missing_final_dot_test.exe"
 	@if exist "build\tests\parser_nested_blocks_test.exe" del /q "build\tests\parser_nested_blocks_test.exe"
+	@if exist "build\tests\parser_optional_final_semicolon_test.exe" del /q "build\tests\parser_optional_final_semicolon_test.exe"
 	@if exist "build\tests\parser_relational_operators_test.exe" del /q "build\tests\parser_relational_operators_test.exe"
 	@if exist "build\tests\parser_test.exe" del /q "build\tests\parser_test.exe"
 	@if exist "build\tests\parser_while_test.exe" del /q "build\tests\parser_while_test.exe"

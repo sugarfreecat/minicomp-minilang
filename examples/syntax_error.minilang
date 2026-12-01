@@ -1,5 +1,5 @@
 program erro:
 begin
-    x = 10;
+    x = 10
     write(x);
 end

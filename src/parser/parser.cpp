@@ -156,10 +156,9 @@ void Parser::parseLinesTail(BlockNode& block) {
 void Parser::parseLine(BlockNode& block) {
     std::unique_ptr<StatementNode> statement = parseCommand();
 
-    consume(
-        TokenType::SEMICOLON,
-        "Expected ';' after command"
-    );
+    if (!match(TokenType::SEMICOLON) && !check(TokenType::END)) {
+        consume(TokenType::SEMICOLON, "Expected ';' after command");
+    }
 
     if (statement) {
         block.addStatement(std::move(statement));

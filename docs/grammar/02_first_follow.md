@@ -1,5 +1,10 @@
 ## FIRST
 
+> Estes conjuntos correspondem à gramática formal da seção 2 do PDF. A
+> implementação também aplica a exceção contextual da seção 6.1 para
+> omitir `;` somente antes de `END`; essa exceção não está modelada nesta
+> tabela.
+
 FIRST(fator) = { ID, NUMBER }
 
 FIRST(termo) = { ID, NUMBER, LPAREN }
