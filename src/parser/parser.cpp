@@ -1,6 +1,18 @@
 
 #include "parser.hpp"
 
+#include "../ast/assignment_node.hpp"
+#include "../ast/binary_expression_node.hpp"
+#include "../ast/block_node.hpp"
+#include "../ast/identifier_node.hpp"
+#include "../ast/if_node.hpp"
+#include "../ast/number_node.hpp"
+#include "../ast/read_node.hpp"
+#include "../ast/relational_expression_node.hpp"
+#include "../ast/statement_node.hpp"
+#include "../ast/while_node.hpp"
+#include "../ast/write_node.hpp"
+
 #include <utility>
 
 #include <sstream>
@@ -94,31 +106,36 @@ Token Parser::consume(
     return token;
 }
 
-void Parser::parseProgram() {
+std::unique_ptr<ProgramNode> Parser::parseProgram() {
     consume(TokenType::PROGRAM, "Expected 'program'");
     consume(TokenType::ID, "Expected program name");
     consume(TokenType::COLON, "Expected ':' after program name");
 
-    parseBlock();
+    auto block = parseBlock();
 
     consume(TokenType::DOT, "Expected '.' at the end of program");
     consume(TokenType::EOF_TOKEN, "Expected end of file");
+
+    return std::make_unique<ProgramNode>(std::move(block));
 }
 
-void Parser::parseBlock() {
+std::unique_ptr<BlockNode> Parser::parseBlock() {
     consume(TokenType::BEGIN, "Expected 'begin'");
 
-    parseLines();
+    auto block = std::make_unique<BlockNode>();
+    parseLines(*block);
 
     consume(TokenType::END, "Expected 'end' to close block");
+
+    return block;
 }
 
-void Parser::parseLines() {
-    parseLine();
-    parseLinesTail();
+void Parser::parseLines(BlockNode& block) {
+    parseLine(block);
+    parseLinesTail(block);
 }
 
-void Parser::parseLinesTail() {
+void Parser::parseLinesTail(BlockNode& block) {
     if (
         check(TokenType::ID) ||
         check(TokenType::READ) ||
@@ -127,8 +144,8 @@ void Parser::parseLinesTail() {
         check(TokenType::WHILE) ||
         check(TokenType::SEMICOLON)
     ) {
-        parseLine();
-        parseLinesTail();
+        parseLine(block);
+        parseLinesTail(block);
     } else if (check(TokenType::END)) {
         // epsilon
     } else {
@@ -136,162 +153,248 @@ void Parser::parseLinesTail() {
     }
 }
 
-void Parser::parseLine() {
-    parseCommand();
+void Parser::parseLine(BlockNode& block) {
+    std::unique_ptr<StatementNode> statement = parseCommand();
 
     consume(
         TokenType::SEMICOLON,
         "Expected ';' after command"
     );
+
+    if (statement) {
+        block.addStatement(std::move(statement));
+    }
 }
 
-void Parser::parseCommand() {
+std::unique_ptr<StatementNode> Parser::parseCommand() {
     if (check(TokenType::ID)) {
-        parseAssignment();
+        return parseAssignment();
     } else if (
         check(TokenType::READ) ||
         check(TokenType::WRITE)
     ) {
-        parseIO();
+        return parseIO();
     } else if (
         check(TokenType::IF) ||
         check(TokenType::WHILE)
     ) {
-        parseControl();
+        return parseControl();
     } else if (check(TokenType::SEMICOLON)) {
-        // epsilon: empty command
+        return nullptr;
     } else {
         syntaxError("Expected a command");
     }
+
+    return nullptr;
 }
 
-void Parser::parseAssignment() {
-    consume(TokenType::ID, "Expected variable name");
+std::unique_ptr<StatementNode> Parser::parseAssignment() {
+    Token target = consume(TokenType::ID, "Expected variable name");
     consume(TokenType::ASSIGN, "Expected '=' in assignment");
 
-    parseExpression();
+    auto value = parseExpression();
+
+    return std::make_unique<AssignmentNode>(
+        std::make_unique<IdentifierNode>(std::move(target.lexeme)),
+        std::move(value)
+    );
 }
 
-void Parser::parseIO() {
+std::unique_ptr<StatementNode> Parser::parseIO() {
     if (match(TokenType::READ)) {
         consume(TokenType::LPAREN, "Expected '(' after 'read'");
-        consume(TokenType::ID, "Expected variable name inside 'read'");
+        Token identifier =
+            consume(TokenType::ID, "Expected variable name inside 'read'");
         consume(TokenType::RPAREN, "Expected ')' after variable name");
+
+        return std::make_unique<ReadNode>(
+            std::make_unique<IdentifierNode>(std::move(identifier.lexeme))
+        );
     } else if (match(TokenType::WRITE)) {
         consume(TokenType::LPAREN, "Expected '(' after 'write'");
-        parseExpression();
+        auto expression = parseExpression();
         consume(TokenType::RPAREN, "Expected ')' after expression");
+
+        return std::make_unique<WriteNode>(std::move(expression));
     } else {
         syntaxError("Expected 'read' or 'write'");
     }
+
+    return nullptr;
 }
 
-void Parser::parseControl() {
+std::unique_ptr<StatementNode> Parser::parseControl() {
     if (check(TokenType::IF)) {
-        parseConditional();
+        return parseConditional();
     } else if (check(TokenType::WHILE)) {
-        parseLoop();
+        return parseLoop();
     } else {
         syntaxError("Expected 'if' or 'while'");
     }
+
+    return nullptr;
 }
 
-void Parser::parseConditional() {
+std::unique_ptr<StatementNode> Parser::parseConditional() {
     consume(TokenType::IF, "Expected 'if'");
 
-    parseRelational();
+    auto condition = parseRelational();
 
     consume(TokenType::THEN, "Expected 'then' after condition");
 
-    parseBlock();
+    auto thenBlock = parseBlock();
+    auto elseBlock = parseConditionalTail();
 
-    parseConditionalTail();
+    return std::make_unique<IfNode>(
+        std::move(condition),
+        std::move(thenBlock),
+        std::move(elseBlock)
+    );
 }
 
-void Parser::parseConditionalTail() {
+std::unique_ptr<BlockNode> Parser::parseConditionalTail() {
     if (match(TokenType::ELSE)) {
-        parseBlock();
+        return parseBlock();
     } else {
         // epsilon
+        return nullptr;
     }
 }
 
-void Parser::parseLoop() {
+std::unique_ptr<StatementNode> Parser::parseLoop() {
     consume(TokenType::WHILE, "Expected 'while'");
 
-    parseRelational();
+    auto condition = parseRelational();
 
     consume(TokenType::DO, "Expected 'do' after condition");
 
-    parseBlock();
+    auto body = parseBlock();
+
+    return std::make_unique<WhileNode>(
+        std::move(condition),
+        std::move(body)
+    );
 }
 
-void Parser::parseExpression() {
-    parseSimpleExpression();
-    parseExpressionTail();
+std::unique_ptr<ExpressionNode> Parser::parseExpression() {
+    auto expression = parseSimpleExpression();
+    return parseExpressionTail(std::move(expression));
 }
 
-void Parser::parseExpressionTail() {
+std::unique_ptr<ExpressionNode> Parser::parseExpressionTail(
+    std::unique_ptr<ExpressionNode> left
+) {
     if (match(TokenType::PLUS)) {
-        parseExpression();
+        return std::make_unique<BinaryExpressionNode>(
+            BinaryOperator::ADD,
+            std::move(left),
+            parseExpression()
+        );
     } else if (match(TokenType::MINUS)) {
-        parseExpression();
+        return std::make_unique<BinaryExpressionNode>(
+            BinaryOperator::SUBTRACT,
+            std::move(left),
+            parseExpression()
+        );
     } else {
         // epsilon
+        return left;
     }
 }
 
-void Parser::parseSimpleExpression() {
-    parseTerm();
-    parseSimpleExpressionTail();
+std::unique_ptr<ExpressionNode> Parser::parseSimpleExpression() {
+    auto expression = parseTerm();
+    return parseSimpleExpressionTail(std::move(expression));
 }
 
-void Parser::parseSimpleExpressionTail() {
+std::unique_ptr<ExpressionNode> Parser::parseSimpleExpressionTail(
+    std::unique_ptr<ExpressionNode> left
+) {
     if (match(TokenType::TIMES)) {
-        parseSimpleExpression();
+        return std::make_unique<BinaryExpressionNode>(
+            BinaryOperator::MULTIPLY,
+            std::move(left),
+            parseSimpleExpression()
+        );
     } else if (match(TokenType::DIVIDE)) {
-        parseSimpleExpression();
+        return std::make_unique<BinaryExpressionNode>(
+            BinaryOperator::DIVIDE,
+            std::move(left),
+            parseSimpleExpression()
+        );
     } else {
         // epsilon
+        return left;
     }
 }
 
-void Parser::parseTerm() {
+std::unique_ptr<ExpressionNode> Parser::parseTerm() {
     if (check(TokenType::LPAREN)) {
         consume(TokenType::LPAREN, "Expected '('");
 
-        parseExpression();
+        auto expression = parseExpression();
 
         consume(TokenType::RPAREN, "Expected ')' after expression");
+
+        return expression;
     } else {
-        parseFactor();
+        return parseFactor();
     }
 }
 
-void Parser::parseFactor() {
-    if (match(TokenType::ID)) {
-        // Identifier
-    } else if (match(TokenType::NUMBER)) {
-        // Number
+std::unique_ptr<ExpressionNode> Parser::parseFactor() {
+    if (check(TokenType::ID)) {
+        Token identifier = advance();
+        return std::make_unique<IdentifierNode>(std::move(identifier.lexeme));
+    } else if (check(TokenType::NUMBER)) {
+        Token number = advance();
+        return std::make_unique<NumberNode>(std::stoi(number.lexeme));
     } else {
         syntaxError("Expected identifier or number");
     }
+
+    return nullptr;
 }
 
-void Parser::parseRelational() {
-    parseExpression();
-    parseRelop();
-    parseExpression();
-}
+std::unique_ptr<RelationalExpressionNode> Parser::parseRelational() {
+    auto left = parseExpression();
+    const TokenType op = parseRelop();
+    auto right = parseExpression();
 
-void Parser::parseRelop() {
-    if (
-        match(TokenType::EQ) ||
-        match(TokenType::LT) ||
-        match(TokenType::GT)
-    ) {
-        // Relational operator recognized
-    } else {
-        syntaxError("Expected relational operator (==, < or >)");
+    RelationalOperator relationalOperator;
+    switch (op) {
+        case TokenType::EQ:
+            relationalOperator = RelationalOperator::EQUAL;
+            break;
+        case TokenType::LT:
+            relationalOperator = RelationalOperator::LESS_THAN;
+            break;
+        case TokenType::GT:
+            relationalOperator = RelationalOperator::GREATER_THAN;
+            break;
+        default:
+            syntaxError("Expected relational operator (==, < or >)");
+            return nullptr;
     }
+
+    return std::make_unique<RelationalExpressionNode>(
+        relationalOperator,
+        std::move(left),
+        std::move(right)
+    );
+}
+
+TokenType Parser::parseRelop() {
+    if (match(TokenType::EQ)) {
+        return TokenType::EQ;
+    }
+    if (match(TokenType::LT)) {
+        return TokenType::LT;
+    }
+    if (match(TokenType::GT)) {
+        return TokenType::GT;
+    }
+
+    syntaxError("Expected relational operator (==, < or >)");
+    return TokenType::EOF_TOKEN;
 }

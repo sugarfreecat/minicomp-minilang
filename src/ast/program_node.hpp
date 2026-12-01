@@ -10,6 +10,7 @@ class BlockNode;
 class ProgramNode : public ASTNode {
 public:
     explicit ProgramNode(std::unique_ptr<BlockNode> block);
+    ~ProgramNode() override;
 
     const BlockNode& getBlock() const;
 

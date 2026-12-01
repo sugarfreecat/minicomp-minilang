@@ -3,16 +3,23 @@
 #define PARSER_HPP
 
 #include "../lexer/token.hpp"
+#include "../ast/program_node.hpp"
 
 #include <cstddef>
+#include <memory>
 #include <string>
 #include <vector>
+
+class BlockNode;
+class ExpressionNode;
+class RelationalExpressionNode;
+class StatementNode;
 
 class Parser {
 public:
     explicit Parser(std::vector<Token> tokens);
 
-    void parseProgram();
+    std::unique_ptr<ProgramNode> parseProgram();
 
 private:
     // Token management
@@ -35,28 +42,32 @@ private:
     void syntaxError(const std::string& message) const;
 
     // Grammar rules
-    void parseBlock();
-    void parseLines();
-    void parseLinesTail();
-    void parseLine();
-    void parseCommand();
+    std::unique_ptr<BlockNode> parseBlock();
+    void parseLines(BlockNode& block);
+    void parseLinesTail(BlockNode& block);
+    void parseLine(BlockNode& block);
+    std::unique_ptr<StatementNode> parseCommand();
 
-    void parseAssignment();
-    void parseIO();
-    void parseControl();
-    void parseConditional();
-    void parseConditionalTail();
-    void parseLoop();
+    std::unique_ptr<StatementNode> parseAssignment();
+    std::unique_ptr<StatementNode> parseIO();
+    std::unique_ptr<StatementNode> parseControl();
+    std::unique_ptr<StatementNode> parseConditional();
+    std::unique_ptr<BlockNode> parseConditionalTail();
+    std::unique_ptr<StatementNode> parseLoop();
 
-    void parseExpression();
-    void parseExpressionTail();
-    void parseSimpleExpression();
-    void parseSimpleExpressionTail();
-    void parseTerm();
-    void parseFactor();
+    std::unique_ptr<ExpressionNode> parseExpression();
+    std::unique_ptr<ExpressionNode> parseExpressionTail(
+        std::unique_ptr<ExpressionNode> left
+    );
+    std::unique_ptr<ExpressionNode> parseSimpleExpression();
+    std::unique_ptr<ExpressionNode> parseSimpleExpressionTail(
+        std::unique_ptr<ExpressionNode> left
+    );
+    std::unique_ptr<ExpressionNode> parseTerm();
+    std::unique_ptr<ExpressionNode> parseFactor();
 
-    void parseRelational();
-    void parseRelop();
+    std::unique_ptr<RelationalExpressionNode> parseRelational();
+    TokenType parseRelop();
 };
 
 #endif
