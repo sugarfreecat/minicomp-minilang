@@ -11,6 +11,7 @@ MAIN_SOURCE := src/main.cpp
 SOURCES := \
 	src/lexer/lexer.cpp \
 	src/parser/parser.cpp \
+	src/ast/ast_printer.cpp \
 	src/ast/assignment_node.cpp \
 	src/ast/binary_expression_node.cpp \
 	src/ast/block_node.cpp \
@@ -56,6 +57,7 @@ clean:
 	@if exist "build\obj\main.o" del /q "build\obj\main.o"
 	@if exist "build\obj\lexer\lexer.o" del /q "build\obj\lexer\lexer.o"
 	@if exist "build\obj\parser\parser.o" del /q "build\obj\parser\parser.o"
+	@if exist "build\obj\ast\ast_printer.o" del /q "build\obj\ast\ast_printer.o"
 	@if exist "build\obj\ast\assignment_node.o" del /q "build\obj\ast\assignment_node.o"
 	@if exist "build\obj\ast\binary_expression_node.o" del /q "build\obj\ast\binary_expression_node.o"
 	@if exist "build\obj\ast\block_node.o" del /q "build\obj\ast\block_node.o"
@@ -100,6 +102,8 @@ clean:
 	@if exist "build\tests\parser_test.exe" del /q "build\tests\parser_test.exe"
 	@if exist "build\tests\parser_while_test.exe" del /q "build\tests\parser_while_test.exe"
 	@if exist "build\tests\ast\assignment_node_test.exe" del /q "build\tests\ast\assignment_node_test.exe"
+	@if exist "build\tests\ast\ast_printer_test.exe" del /q "build\tests\ast\ast_printer_test.exe"
+	@if exist "build\tests\ast\ast_printer_empty_nodes_test.exe" del /q "build\tests\ast\ast_printer_empty_nodes_test.exe"
 	@if exist "build\tests\ast\binary_expression_node_test.exe" del /q "build\tests\ast\binary_expression_node_test.exe"
 	@if exist "build\tests\ast\block_node_test.exe" del /q "build\tests\ast\block_node_test.exe"
 	@if exist "build\tests\ast\identifier_node_test.exe" del /q "build\tests\ast\identifier_node_test.exe"
