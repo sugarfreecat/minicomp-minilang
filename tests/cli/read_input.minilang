@@ -1,0 +1,5 @@
+program add: begin
+    read(first);
+    read(second);
+    write(first + second);
+end.

@@ -1,0 +1,3 @@
+program broken: begin
+    write(@);
+end.
