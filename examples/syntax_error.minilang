@@ -1,0 +1,5 @@
+program erro:
+begin
+    x = 10;
+    write(x);
+end
