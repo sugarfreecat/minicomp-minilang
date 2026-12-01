@@ -22,11 +22,12 @@ SOURCES := \
 	src/ast/read_node.cpp \
 	src/ast/relational_expression_node.cpp \
 	src/ast/while_node.cpp \
-	src/ast/write_node.cpp
+	src/ast/write_node.cpp \
+	src/interpreter/interpreter.cpp
 
 MAIN_OBJECT := $(OBJ_DIR)/main.o
 OBJECTS := $(patsubst src/%.cpp,$(OBJ_DIR)/%.o,$(SOURCES))
-TEST_SOURCES := $(wildcard tests/*.cpp tests/ast/*.cpp)
+TEST_SOURCES := $(wildcard tests/*.cpp tests/ast/*.cpp tests/interpreter/*.cpp)
 TEST_TARGETS := $(patsubst tests/%.cpp,$(TEST_DIR)/%.exe,$(TEST_SOURCES))
 GENERATED_FILES := $(TARGET) $(MAIN_OBJECT) $(OBJECTS) $(TEST_TARGETS)
 
@@ -69,6 +70,7 @@ clean:
 	@if exist "build\obj\ast\relational_expression_node.o" del /q "build\obj\ast\relational_expression_node.o"
 	@if exist "build\obj\ast\while_node.o" del /q "build\obj\ast\while_node.o"
 	@if exist "build\obj\ast\write_node.o" del /q "build\obj\ast\write_node.o"
+	@if exist "build\obj\interpreter\interpreter.o" del /q "build\obj\interpreter\interpreter.o"
 	@if exist "build\tests\lexer_edge_cases_test.exe" del /q "build\tests\lexer_edge_cases_test.exe"
 	@if exist "build\tests\lexer_errors_test.exe" del /q "build\tests\lexer_errors_test.exe"
 	@if exist "build\tests\lexer_ignored_test.exe" del /q "build\tests\lexer_ignored_test.exe"
@@ -114,3 +116,18 @@ clean:
 	@if exist "build\tests\ast\relational_expression_node_test.exe" del /q "build\tests\ast\relational_expression_node_test.exe"
 	@if exist "build\tests\ast\while_node_test.exe" del /q "build\tests\ast\while_node_test.exe"
 	@if exist "build\tests\ast\write_node_test.exe" del /q "build\tests\ast\write_node_test.exe"
+	@if exist "build\tests\interpreter\interpreter_arithmetic_test.exe" del /q "build\tests\interpreter\interpreter_arithmetic_test.exe"
+	@if exist "build\tests\interpreter\interpreter_addition_test.exe" del /q "build\tests\interpreter\interpreter_addition_test.exe"
+	@if exist "build\tests\interpreter\interpreter_assignment_test.exe" del /q "build\tests\interpreter\interpreter_assignment_test.exe"
+	@if exist "build\tests\interpreter\interpreter_division_by_zero_test.exe" del /q "build\tests\interpreter\interpreter_division_by_zero_test.exe"
+	@if exist "build\tests\interpreter\interpreter_input_error_test.exe" del /q "build\tests\interpreter\interpreter_input_error_test.exe"
+	@if exist "build\tests\interpreter\interpreter_multiplication_test.exe" del /q "build\tests\interpreter\interpreter_multiplication_test.exe"
+	@if exist "build\tests\interpreter\interpreter_negative_result_test.exe" del /q "build\tests\interpreter\interpreter_negative_result_test.exe"
+	@if exist "build\tests\interpreter\interpreter_read_test.exe" del /q "build\tests\interpreter\interpreter_read_test.exe"
+	@if exist "build\tests\interpreter\interpreter_relational_test.exe" del /q "build\tests\interpreter\interpreter_relational_test.exe"
+	@if exist "build\tests\interpreter\interpreter_symbol_limit_test.exe" del /q "build\tests\interpreter\interpreter_symbol_limit_test.exe"
+	@if exist "build\tests\interpreter\interpreter_trace_test.exe" del /q "build\tests\interpreter\interpreter_trace_test.exe"
+	@if exist "build\tests\interpreter\interpreter_value_overflow_test.exe" del /q "build\tests\interpreter\interpreter_value_overflow_test.exe"
+	@if exist "build\tests\interpreter\interpreter_subtraction_test.exe" del /q "build\tests\interpreter\interpreter_subtraction_test.exe"
+	@if exist "build\tests\interpreter\interpreter_while_test.exe" del /q "build\tests\interpreter\interpreter_while_test.exe"
+	@if exist "build\tests\interpreter\interpreter_write_test.exe" del /q "build\tests\interpreter\interpreter_write_test.exe"
