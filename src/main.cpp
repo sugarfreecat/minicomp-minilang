@@ -1,5 +1,6 @@
 #include "lexer/lexer.hpp"
 #include "parser/parser.hpp"
+#include "ast/ast_printer.hpp"
 
 #include <fstream>
 #include <exception>
@@ -33,10 +34,17 @@ int main(int argc, char* argv[]) {
 
     try {
         Lexer lexer(source);
-        Parser parser(lexer.tokenize());
+        const auto tokens = lexer.tokenize();
+        std::cout << "[OK] Lexical analysis completed.\n";
+
+        Parser parser(tokens);
         const auto program = parser.parseProgram();
 
-        std::cout << "Lexical and syntax analysis completed successfully.\n";
+        std::cout << "[OK] Syntax analysis completed.\n"
+                  << "[OK] Abstract Syntax Tree generated.\n\n"
+                  << "Abstract Syntax Tree:\n";
+        ASTPrinter::print(*program, std::cout);
+        std::cout << "\nAnalysis completed successfully.\n";
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
