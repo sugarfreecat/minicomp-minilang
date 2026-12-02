@@ -5,11 +5,17 @@
 > omitir `;` somente antes de `END`; essa exceção não está modelada nesta
 > tabela.
 
+FIRST(programa) = { PROGRAM }
+
+FIRST(bloco) = { BEGIN }
+
 FIRST(fator) = { ID, NUMBER }
 
 FIRST(termo) = { ID, NUMBER, LPAREN }
 
-FIRST(expr_simples) = {ID, NUMBER, LPAREN}
+FIRST(expr_simples) = { ID, NUMBER, LPAREN }
+
+FIRST(expr_simples') = { TIMES, DIVIDE, ε }
 
 FIRST(expr') = { PLUS, MINUS, ε }
 

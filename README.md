@@ -18,6 +18,17 @@ As instruções abaixo são para Windows com MSYS2/MinGW UCRT64:
 - `mingw32-make`;
 - Windows PowerShell (`powershell`), usado pelos testes de integração da CLI.
 
+Se o MSYS2 ainda não estiver instalado, siga as instruções oficiais em
+[msys2.org](https://www.msys2.org/). Abra o terminal **MSYS2 UCRT64** e instale
+o compilador e o Make com:
+
+```bash
+pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-make
+```
+
+Depois, abra o PowerShell na raiz do repositório para executar os comandos
+abaixo.
+
 Se as ferramentas do MSYS2 ainda não estiverem no `PATH` do PowerShell, ajuste-o
 para a instalação local. Para a instalação padrão em `C:\msys64`:
 
