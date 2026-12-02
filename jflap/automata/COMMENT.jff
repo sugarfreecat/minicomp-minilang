@@ -18,36 +18,19 @@
 		</state>&#13;
 		<!--The list of transitions.-->&#13;
 		<transition>&#13;
-			<from>2</from>&#13;
+			<from>1</from>&#13;
 			<to>2</to>&#13;
-			<read> </read>&#13;
+			<read>/</read>&#13;
 		</transition>&#13;
 		<transition>&#13;
 			<from>2</from>&#13;
 			<to>2</to>&#13;
-			<read>[1-9]</read>&#13;
-		</transition>&#13;
-		<transition>&#13;
-			<from>2</from>&#13;
-			<to>2</to>&#13;
-			<read>[a-z]</read>&#13;
+			<read>[^\n]</read>&#13;
 		</transition>&#13;
 		<transition>&#13;
 			<from>0</from>&#13;
 			<to>1</to>&#13;
 			<read>/</read>&#13;
 		</transition>&#13;
-		<transition>&#13;
-			<from>1</from>&#13;
-			<to>2</to>&#13;
-			<read>/</read>&#13;
-		</transition>&#13;
-		<note>&#13;
-			<text>OBS: esse autômato aceita apenas números, letras e espaços
-dentro de um comentário, mas no código real, ele aceitará QUALQUER
-caractere exceto \n (newline)</text>&#13;
-			<x>125.0</x>&#13;
-			<y>201.0</y>&#13;
-		</note>&#13;
 	</automaton>&#13;
 </structure>

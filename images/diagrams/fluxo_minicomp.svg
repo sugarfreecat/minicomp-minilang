@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="570" viewBox="0 0 1000 570" role="img" aria-labelledby="title description">
+  <title id="title">Fluxo de processamento do MiniComp</title>
+  <desc id="description">O arquivo MiniLang passa pelo Lexer e Parser, que produzem a AST. A AST é consumida pelo AST Printer e pelo Interpreter. Read consome stdin, write e a impressão da AST produzem stdout, e trace e erros são enviados a stderr.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L12,6 L0,12 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L12,6 L0,12 z" fill="#b42318"/>
+    </marker>
+    <style>
+      .box { fill: #f8fafc; stroke: #334155; stroke-width: 2.5; rx: 12; }
+      .io { fill: #eff6ff; stroke: #2563eb; stroke-width: 2.5; rx: 12; }
+      .err { fill: #fff1f0; stroke: #b42318; stroke-width: 2.5; rx: 12; }
+      .flow { fill: none; stroke: #334155; stroke-width: 3; marker-end: url(#arrow); }
+      .error-flow { fill: none; stroke: #b42318; stroke-width: 2.5; stroke-dasharray: 8 6; marker-end: url(#arrow-red); }
+      .label { font: 20px "Segoe UI", Arial, sans-serif; fill: #0f172a; text-anchor: middle; dominant-baseline: middle; }
+      .small { font: 15px "Segoe UI", Arial, sans-serif; fill: #334155; text-anchor: middle; }
+      .error-small { font: 14px "Segoe UI", Arial, sans-serif; fill: #7f1d1d; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect width="1000" height="570" fill="#ffffff"/>
+
+  <rect class="box" x="20" y="65" width="160" height="74"/>
+  <text class="label" x="100" y="102">Arquivo MiniLang</text>
+
+  <rect class="box" x="215" y="65" width="110" height="74"/>
+  <text class="label" x="270" y="102">Lexer</text>
+
+  <rect class="box" x="370" y="65" width="120" height="74"/>
+  <text class="label" x="430" y="102">Parser</text>
+
+  <rect class="box" x="545" y="65" width="110" height="74"/>
+  <text class="label" x="600" y="102">AST</text>
+
+  <path class="flow" d="M180 102 H207"/>
+  <path class="flow" d="M325 102 H362"/>
+  <text class="small" x="344" y="55">tokens</text>
+  <path class="flow" d="M490 102 H537"/>
+
+  <rect class="box" x="300" y="245" width="180" height="74"/>
+  <text class="label" x="390" y="282">AST Printer</text>
+
+  <rect class="box" x="560" y="245" width="190" height="74"/>
+  <text class="label" x="655" y="282">Interpreter</text>
+
+  <path class="flow" d="M600 139 V190 H390 V237"/>
+  <path class="flow" d="M600 139 V190 H655 V237"/>
+
+  <rect class="io" x="270" y="440" width="190" height="82"/>
+  <text class="label" x="365" y="466">stdout</text>
+  <text class="small" x="365" y="495">AST e comando write</text>
+
+  <rect class="io" x="510" y="440" width="150" height="82"/>
+  <text class="label" x="585" y="466">stdin</text>
+  <text class="small" x="585" y="495">entrada de read</text>
+
+  <rect class="err" x="740" y="440" width="240" height="82"/>
+  <text class="label" x="860" y="463">stderr</text>
+  <text class="error-small" x="860" y="489">trace e erros</text>
+  <text class="error-small" x="860" y="507">Lexer, Parser e Interpreter</text>
+
+  <path class="flow" d="M365 319 V432"/>
+  <path class="flow" d="M655 319 V370 H425 V432"/>
+  <text class="small" x="540" y="359">write</text>
+  <path class="flow" d="M585 432 V400 H700 V327"/>
+  <path class="error-flow" d="M750 282 H860 V432"/>
+</svg>
